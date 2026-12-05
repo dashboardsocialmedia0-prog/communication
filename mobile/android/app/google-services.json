@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "585159003659",
+    "project_id": "communication-29f29",
+    "storage_bucket": "communication-29f29.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:585159003659:android:bb9f87bc281013cc41410e",
+        "android_client_info": {
+          "package_name": "com.subha.subha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjFuSOvqNLUgGSh_8s018OI62GUYadOxg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
