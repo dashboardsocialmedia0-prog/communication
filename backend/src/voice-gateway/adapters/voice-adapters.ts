@@ -227,7 +227,7 @@ export class VoicePipelineAdapters {
     }
 
     const geminiKey = this.config.get<string>('GEMINI_API_KEY');
-    const model = this.config.get<string>('GEMINI_MODEL', 'gemini-2.0-flash');
+    const model = this.config.get<string>('GEMINI_MODEL', 'gemini-2.5-flash');
     if (!geminiKey) throw new Error('GEMINI_API_KEY is not configured');
 
     const systemMsg = messages.find((m) => m.role === 'system')?.content || '';
@@ -239,10 +239,13 @@ export class VoicePipelineAdapters {
       }));
 
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': geminiKey,
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemMsg }] },
           contents,
