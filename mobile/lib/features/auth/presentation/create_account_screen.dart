@@ -223,7 +223,9 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                 label: 'Country',
                 value: _countryId,
                 items: _countries,
-                enabled: !_loadingGeo,
+                enabled: !_loadingGeo && _countries.isNotEmpty,
+                isLoading: _loadingGeo,
+                onRetry: _countries.isEmpty && !_loadingGeo ? _loadCountries : null,
                 onChanged: _onCountryChanged,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -298,6 +300,8 @@ class _GeoDropdown extends StatelessWidget {
     required this.items,
     required this.enabled,
     required this.onChanged,
+    this.isLoading = false,
+    this.onRetry,
   });
 
   final String label;
@@ -305,6 +309,8 @@ class _GeoDropdown extends StatelessWidget {
   final List<GeoItem> items;
   final bool enabled;
   final ValueChanged<int?> onChanged;
+  final bool isLoading;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -314,11 +320,25 @@ class _GeoDropdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: tt.labelMedium?.copyWith(color: cs.onSurface)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: tt.labelMedium?.copyWith(color: cs.onSurface)),
+            if (isLoading)
+              const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+            else if (onRetry != null)
+              GestureDetector(
+                onTap: onRetry,
+                child: Text('Tap to retry', style: tt.labelSmall?.copyWith(color: cs.primary)),
+              ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<int>(
           value: value,
           isExpanded: true,
+          dropdownColor: cs.surfaceContainerHigh,
+          style: tt.bodyLarge?.copyWith(color: cs.onSurface),
           decoration: InputDecoration(
             filled: true,
             fillColor: cs.surfaceContainer,
@@ -335,9 +355,12 @@ class _GeoDropdown extends StatelessWidget {
               borderSide: BorderSide(color: cs.outline),
             ),
           ),
-          hint: Text('Select $label', style: tt.bodyMedium),
+          hint: Text(isLoading ? 'Loading $label...' : 'Select $label', style: tt.bodyMedium),
           items: items
-              .map((e) => DropdownMenuItem<int>(value: e.id, child: Text(e.name)))
+              .map((e) => DropdownMenuItem<int>(
+                    value: e.id,
+                    child: Text(e.name, style: tt.bodyLarge?.copyWith(color: cs.onSurface)),
+                  ))
               .toList(),
           onChanged: enabled ? onChanged : null,
         ),

@@ -47,7 +47,7 @@ export const envSchema = z.object({
   TTS_FALLBACK_PROVIDER: z.enum(['elevenlabs', 'google']).default('google'),
   ELEVENLABS_API_KEY: z.string().optional().default(''),
   ELEVENLABS_VOICE_EN: z.string().default('21m00Tcm4TlvDq8ikWAM'),
-  ELEVENLABS_VOICE_TA: z.string().default('pNInz6obpgDQGcFmaJgB'),
+  ELEVENLABS_VOICE_TA: z.string().default('EXAVITQu4vr4xnSDxMaL'),
   GOOGLE_TTS_API_KEY: z.string().optional().default(''),
 
   FIREBASE_PROJECT_ID: z.string().optional().default(''),
