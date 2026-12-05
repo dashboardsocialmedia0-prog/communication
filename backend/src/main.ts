@@ -19,6 +19,7 @@ async function bootstrap() {
     .split(',')
     .map((o) => o.trim());
 
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.use(helmet());
   app.use(express.json({ limit: '1mb' }));
   app.enableCors({
@@ -26,7 +27,7 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('api/v1', { exclude: ['health'] });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -46,7 +47,10 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(port);
+  const server = await app.listen(port, '0.0.0.0');
+  // Keep connections alive past 60s behind reverse proxies (e.g., Render)
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
 }
 
 bootstrap();

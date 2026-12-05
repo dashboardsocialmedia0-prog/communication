@@ -153,16 +153,33 @@ export class SessionsService {
       });
     }
 
-    // Allow only one active call per user at a time
+    // Auto-close any stale active session older than 30s without heartbeat so retries never get stuck
     const activeCall = await this.prisma.callSession.findFirst({
       where: { userId, status: SessionStatus.ACTIVE },
     });
     if (activeCall) {
-      throw new ConflictException({
-        code: 'ACTIVE_CALL_EXISTS',
-        message: 'You already have an active call in progress.',
-        activeSessionId: activeCall.id,
-      });
+      const staleMs = Date.now() - activeCall.lastHeartbeatAt.getTime();
+      if (staleMs > 30000) {
+        await this.prisma.callSession.update({
+          where: { id: activeCall.id },
+          data: {
+            status: SessionStatus.TERMINATED_TIMEOUT,
+            endedAt: new Date(),
+            endReason: 'stale_reclaimed',
+          },
+        });
+      } else {
+        // Return the existing active session idempotently so Try Again never fails with 409
+        const resumeToken = this.crypto.randomToken(24);
+        return {
+          session: await this.prisma.callSession.findUniqueOrThrow({
+            where: { id: activeCall.id },
+            include: { scenario: true },
+          }),
+          resumeToken,
+          usage: usageSnap,
+        };
+      }
     }
 
     // Pick requested scenario or a random active scenario
