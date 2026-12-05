@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Speak with Subha</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFFFFF',
+        'on-primary': '#0A0A0A',
+        'primary-container': '#262626',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D4D4D4',
+        'on-secondary': '#0A0A0A',
+        'secondary-container': '#1F1F1F',
+        'on-secondary-container': '#F5F5F5',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A3A3A3',
+        'surface-container-low': '#121212',
+        'surface-container': '#171717',
+        'surface-container-high': '#242424',
+        'outline': '#333333',
+        'outline-variant': '#525252',
+        'success': '#FFFFFF',
+        'on-success': '#0A0A0A',
+        'warning': '#D4D4D4',
+        'on-warning': '#0A0A0A',
+        'error': '#FFFFFF',
+        'on-error': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'on-light-primary': '#FFFFFF',
+        'light-primary-container': '#E5E5E5',
+        'on-light-primary-container': '#0A0A0A',
+        'light-secondary': '#525252',
+        'on-light-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBEBEB',
+        'on-light-secondary-container': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'on-light-surface': '#0A0A0A',
+        'light-on-surface-variant': '#525252',
+        'light-surface-container-low': '#FAFAFA',
+        'light-surface-container': '#F5F5F5',
+        'light-surface-container-high': '#E5E5E5',
+        'light-outline': '#D4D4D4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto px-4 py-6 flex flex-col gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center gap-3">
+      <a href="../login/Login.html" aria-label="Back to Login" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline text-on-surface hover:bg-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <div class="flex flex-col">
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Create Account</h1>
+        <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">All fields are required to personalize your sessions</p>
+      </div>
+    </header>
+
+    <div id="register-alert" role="alert" class="hidden rounded-md bg-error/15 border border-error px-3.5 py-2.5 flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">error</span>
+      <span id="register-alert-text" class="font-body text-body-md text-on-surface" data-design-text-token="body-md">This email address is already registered.</span>
+    </div>
+
+    <form id="register-form" novalidate class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full Name</span>
+        <input id="reg-name" type="text" required placeholder="Ananya Krishnan" class="w-full rounded-md bg-surface-container border border-outline px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email Address</span>
+        <input id="reg-email" type="email" inputmode="email" required placeholder="ananya@example.com" class="w-full rounded-md bg-surface-container border border-outline px-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        <span id="reg-email-err" class="hidden font-body text-label-md text-error" data-design-text-token="label-md">Enter a valid email address.</span>
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Date of Birth</span>
+        <input id="reg-dob" type="date" required class="w-full rounded-md bg-surface-container border border-outline px-4 py-3 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Country</span>
+        <select id="reg-country" required class="w-full rounded-md bg-surface-container border border-outline px-4 py-3 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          <option value>Select country</option>
+          <option value="IN">India</option>
+          <option value="SG">Singapore</option>
+          <option value="US">United States</option>
+        </select>
+      </label>
+
+      <div class="grid grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">State</span>
+          <select id="reg-state" required disabled class="w-full rounded-md bg-surface-container border border-outline px-3 py-3 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-50">
+            <option value>Select state</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">District</span>
+          <select id="reg-district" required disabled class="w-full rounded-md bg-surface-container border border-outline px-3 py-3 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-50">
+            <option value>Select district</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+        <div class="relative flex items-center">
+          <input id="reg-password" type="password" required placeholder="Minimum 8 characters" class="w-full rounded-md bg-surface-container border border-outline pl-4 pr-11 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          <button id="toggle-reg-pass" type="button" aria-label="Show password" class="absolute right-3 text-on-surface-variant hover:text-on-surface p-1">
+            <span class="material-symbols-outlined text-[20px]">visibility</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <div class="flex-1 grid grid-cols-3 gap-1.5 h-1.5">
+            <span id="str-1" class="rounded-full bg-surface-container-high"></span>
+            <span id="str-2" class="rounded-full bg-surface-container-high"></span>
+            <span id="str-3" class="rounded-full bg-surface-container-high"></span>
+          </div>
+          <span id="str-label" class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Password strength</span>
+        </div>
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm Password</span>
+        <div class="relative flex items-center">
+          <input id="reg-confirm" type="password" required placeholder="Re-enter password" class="w-full rounded-md bg-surface-container border border-outline pl-4 pr-11 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          <button id="toggle-reg-confirm" type="button" aria-label="Show confirm password" class="absolute right-3 text-on-surface-variant hover:text-on-surface p-1">
+            <span class="material-symbols-outlined text-[20px]">visibility</span>
+          </button>
+        </div>
+        <span id="reg-match-err" class="hidden font-body text-label-md text-error" data-design-text-token="label-md">Passwords do not match.</span>
+      </label>
+
+      <!-- COMPONENT: button-primary -->
+      <button id="reg-submit" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="submit" disabled class="mt-2 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-95 active:scale-[0.98] disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border disabled:border-outline disabled:pointer-events-none">
+        <span data-design-text-token="label-lg">Create Account</span>
+      </button>
+    </form>
+
+    <footer class="pb-4 text-center">
+      <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+        Already have an account?
+        <a href="../login/Login.html" class="font-label text-label-lg text-primary hover:underline ml-1" data-design-text-token="label-lg">Login</a>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const geo = {
+        IN: {
+          'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Salem'],
+          'Karnataka': ['Bengaluru Urban', 'Mysuru', 'Mangaluru'],
+          'Maharashtra': ['Mumbai', 'Pune', 'Nagpur']
+        },
+        SG: {
+          'Central': ['Downtown Core', 'Orchard', 'Novena'],
+          'East': ['Tampines', 'Bedok']
+        },
+        US: {
+          'California': ['San Francisco', 'Los Angeles', 'San Diego'],
+          'New York': ['New York County', 'Kings County']
+        }
+      };
+
+      const nameEl = document.getElementById('reg-name');
+      const emailEl = document.getElementById('reg-email');
+      const dobEl = document.getElementById('reg-dob');
+      const countryEl = document.getElementById('reg-country');
+      const stateEl = document.getElementById('reg-state');
+      const districtEl = document.getElementById('reg-district');
+      const passEl = document.getElementById('reg-password');
+      const confirmEl = document.getElementById('reg-confirm');
+      const submitBtn = document.getElementById('reg-submit');
+      const emailErr = document.getElementById('reg-email-err');
+      const matchErr = document.getElementById('reg-match-err');
+      const alertBox = document.getElementById('register-alert');
+
+      function bindToggle(btnId, inputEl) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', function () {
+          const isPass = inputEl.type === 'password';
+          inputEl.type = isPass ? 'text' : 'password';
+          btn.querySelector('span').textContent = isPass ? 'visibility_off' : 'visibility';
+        });
+      }
+      bindToggle('toggle-reg-pass', passEl);
+      bindToggle('toggle-reg-confirm', confirmEl);
+
+      countryEl.addEventListener('change', function () {
+        const states = geo[countryEl.value] ? Object.keys(geo[countryEl.value]) : [];
+        stateEl.innerHTML = '<option value="">Select state</option>' + states.map(s => '<option value="' + s + '">' + s + '</option>').join('');
+        stateEl.disabled = states.length === 0;
+        districtEl.innerHTML = '<option value="">Select district</option>';
+        districtEl.disabled = true;
+        validateAll();
+      });
+
+      stateEl.addEventListener('change', function () {
+        const dists = (geo[countryEl.value] && geo[countryEl.value][stateEl.value]) || [];
+        districtEl.innerHTML = '<option value="">Select district</option>' + dists.map(d => '<option value="' + d + '">' + d + '</option>').join('');
+        districtEl.disabled = dists.length === 0;
+        validateAll();
+      });
+
+      function updateStrength() {
+        const v = passEl.value;
+        let score = 0;
+        if (v.length >= 8) score++;
+        if (/[A-Z]/.test(v) && /[0-9]/.test(v)) score++;
+        if (/[^A-Za-z0-9]/.test(v)) score++;
+
+        const bars = [document.getElementById('str-1'), document.getElementById('str-2'), document.getElementById('str-3')];
+        const colors = ['bg-error', 'bg-warning', 'bg-success'];
+        const labels = ['Weak', 'Fair', 'Strong'];
+        bars.forEach((b, i) => {
+          b.className = 'rounded-full ' + (i < score ? colors[score - 1] : 'bg-surface-container-high');
+        });
+        document.getElementById('str-label').textContent = v ? labels[Math.max(0, score - 1)] : 'Password strength';
+      }
+
+      function validateAll() {
+        updateStrength();
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());
+        emailErr.classList.toggle('hidden', !emailEl.value || emailOk);
+
+        const matchOk = passEl.value.length >= 8 && passEl.value === confirmEl.value;
+        matchErr.classList.toggle('hidden', !confirmEl.value || passEl.value === confirmEl.value);
+
+        const allFilled = nameEl.value.trim() && emailOk && dobEl.value && countryEl.value && stateEl.value && districtEl.value && matchOk;
+        submitBtn.disabled = !allFilled;
+      }
+
+      [nameEl, emailEl, dobEl, districtEl, passEl, confirmEl].forEach(el => el.addEventListener('input', validateAll));
+      districtEl.addEventListener('change', validateAll);
+
+      document.getElementById('register-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (emailEl.value.trim().toLowerCase() === 'taken@example.com') {
+          alertBox.classList.remove('hidden');
+          return;
+        }
+        try {
+          localStorage.setItem('subha_auth_user', nameEl.value.trim());
+        } catch (err) {}
+        window.location.href = '../home-dashboard/HomeDashboard.html';
+      });
+    })();
+  </script>
+
+
+</body></html>

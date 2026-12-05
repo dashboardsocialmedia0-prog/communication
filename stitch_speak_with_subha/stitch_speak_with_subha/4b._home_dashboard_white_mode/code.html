@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard (White Mode) — Speak with Subha</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFFFFF',
+        'on-primary': '#0A0A0A',
+        'primary-container': '#262626',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D4D4D4',
+        'on-secondary': '#0A0A0A',
+        'secondary-container': '#1F1F1F',
+        'on-secondary-container': '#F5F5F5',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A3A3A3',
+        'surface-container-low': '#121212',
+        'surface-container': '#171717',
+        'surface-container-high': '#242424',
+        'outline': '#333333',
+        'outline-variant': '#525252',
+        'success': '#FFFFFF',
+        'on-success': '#0A0A0A',
+        'warning': '#D4D4D4',
+        'on-warning': '#0A0A0A',
+        'error': '#FFFFFF',
+        'on-error': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'on-light-primary': '#FFFFFF',
+        'light-primary-container': '#E5E5E5',
+        'on-light-primary-container': '#0A0A0A',
+        'light-secondary': '#525252',
+        'on-light-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBEBEB',
+        'on-light-secondary-container': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'on-light-surface': '#0A0A0A',
+        'light-on-surface-variant': '#525252',
+        'light-surface-container-low': '#FAFAFA',
+        'light-surface-container': '#F5F5F5',
+        'light-surface-container-high': '#E5E5E5',
+        'light-outline': '#D4D4D4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes orbPulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.06); opacity: 1; } }
+    .animate-orb { animation: orbPulse 3.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-light-surface text-on-light-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-4 pt-5 pb-24 flex flex-col gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../profile/Profile.html" aria-label="User profile" class="w-11 h-11 rounded-full overflow-hidden border border-light-outline bg-light-surface-container-high shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB9cTANdawAS8KutPTIHm_1Mi-CmiQN7zAdtaCA-xieQ7cHfB9jY6-hrAn5nvxmvi5tHh4p-4_G3_eW5cMWW79WV_8H9IRONurDEtX-2CMWXc51u8M_d5czNab8QHdhYjvi6yXvtRSbPJ7E3rqQNClMTE46VOwQBJGbEKFziS6YZEV-PAsTJCe1OiaYge_Jd8Eh-IVNA8-Oy_dImPdRsn5kOP9EnP1XZj99PCP1DsbMOKDl538WC4U-" alt="Ananya Krishnan" class="w-full h-full object-cover">
+        </a>
+        <div class="flex flex-col">
+          <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Good Morning</span>
+          <h1 class="font-headline text-title-lg text-on-light-surface" data-design-text-token="title-lg">Ananya Krishnan</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="../home-dashboard/HomeDashboard.html" aria-label="Switch to Dark Mode" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-on-light-surface border border-light-outline hover:bg-light-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">dark_mode</span>
+        </a>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container text-on-light-surface border border-light-outline hover:bg-light-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+          <span role="status" aria-label="Unread notifications" class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-light-primary"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Central AI Card -->
+    <section class="relative rounded-xl bg-light-surface-container border border-light-outline p-5 flex flex-col items-center text-center gap-4 overflow-hidden">
+      <div class="relative flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-tr from-light-primary to-light-secondary p-1 animate-orb">
+        <div class="w-full h-full rounded-full bg-light-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-[36px] text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;">mic</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5 relative z-10">
+        <h2 class="font-headline text-headline-md text-on-light-surface text-balance" data-design-text-token="headline-md">Ready to speak with Subha?</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Practice real-life situations. Discover how you communicate.</p>
+      </div>
+
+      <a href="../voice-call-light/VoiceCallLight.html" class="relative z-10 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-light-primary text-on-light-primary font-label text-label-lg transition-transform duration-state-change hover:opacity-90 active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
+        <span data-design-text-token="label-lg">START CONVERSATION</span>
+      </a>
+    </section>
+
+    <!-- Speaking Status & Metrics -->
+    <section class="flex flex-col gap-3">
+      <div class="rounded-lg bg-light-surface-container border border-light-outline p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Today&#39;s speaking status</span>
+          <span class="font-mono text-label-md text-light-primary tabular-nums" data-design-text-token="label-md">15 / 60 min</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+          <div class="h-full w-1/4 rounded-full bg-light-primary"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <article class="rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-on-light-surface">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">local_fire_department</span>
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Current Streak</span>
+          </div>
+          <span class="font-mono text-mono-lg text-on-light-surface tabular-nums" data-design-text-token="mono-lg">12 Days</span>
+        </article>
+
+        <article class="rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-on-light-surface">
+            <span class="material-symbols-outlined text-[18px]">insights</span>
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Performance</span>
+          </div>
+          <span class="font-mono text-mono-lg text-on-light-surface tabular-nums" data-design-text-token="mono-lg">86 / 100</span>
+        </article>
+
+        <article class="rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Total Minutes</span>
+          <span class="font-mono text-title-lg text-on-light-surface tabular-nums" data-design-text-token="title-lg">184 min</span>
+        </article>
+
+        <article class="rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Completed Sessions</span>
+          <span class="font-mono text-title-lg text-on-light-surface tabular-nums" data-design-text-token="title-lg">24 Calls</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Choose Your Challenge -->
+    <section class="flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-title-lg text-on-light-surface" data-design-text-token="title-lg">Choose Your Challenge</h2>
+        <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">6 Scenarios</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 items-stretch">
+        <a href="../voice-call-light/VoiceCallLight.html?scenario=Angry%20Customer" class="h-full rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-2.5 hover:bg-light-surface-container-high transition-colors">
+          <div class="w-10 h-10 rounded-md bg-light-primary-container text-on-light-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">sentiment_extremely_dissatisfied</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h3 class="font-title text-title-md text-on-light-surface" data-design-text-token="title-md">Angry Customer</h3>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">De-escalate tension</p>
+          </div>
+        </a>
+
+        <a href="../voice-call-light/VoiceCallLight.html?scenario=Emotional%20Conversation" class="h-full rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-2.5 hover:bg-light-surface-container-high transition-colors">
+          <div class="w-10 h-10 rounded-md bg-light-secondary-container text-on-light-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">favorite</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h3 class="font-title text-title-md text-on-light-surface" data-design-text-token="title-md">Emotional Conversation</h3>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Lead with empathy</p>
+          </div>
+        </a>
+
+        <a href="../voice-call-light/VoiceCallLight.html?scenario=Difficult%20Negotiation" class="h-full rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-2.5 hover:bg-light-surface-container-high transition-colors">
+          <div class="w-10 h-10 rounded-md bg-light-primary-container text-on-light-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">handshake</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h3 class="font-title text-title-md text-on-light-surface" data-design-text-token="title-md">Difficult Negotiation</h3>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Hold firm calmly</p>
+          </div>
+        </a>
+
+        <a href="../voice-call-light/VoiceCallLight.html?scenario=Customer%20Complaints" class="h-full rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-2.5 hover:bg-light-surface-container-high transition-colors">
+          <div class="w-10 h-10 rounded-md bg-light-secondary-container text-on-light-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">support_agent</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h3 class="font-title text-title-md text-on-light-surface" data-design-text-token="title-md">Customer Complaints</h3>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Resolve delays fast</p>
+          </div>
+        </a>
+
+        <a href="../voice-call-light/VoiceCallLight.html?scenario=Professional%20Communication" class="h-full rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-2.5 hover:bg-light-surface-container-high transition-colors">
+          <div class="w-10 h-10 rounded-md bg-light-primary-container text-on-light-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">business_center</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h3 class="font-title text-title-md text-on-light-surface" data-design-text-token="title-md">Professional Communication</h3>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Executive clarity</p>
+          </div>
+        </a>
+
+        <a href="../voice-call-light/VoiceCallLight.html?scenario=Handling%20Rude%20People" class="h-full rounded-lg bg-light-surface-container border border-light-outline p-3.5 flex flex-col gap-2.5 hover:bg-light-surface-container-high transition-colors">
+          <div class="w-10 h-10 rounded-md bg-light-secondary-container text-on-light-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">shield_person</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h3 class="font-title text-title-md text-on-light-surface" data-design-text-token="title-md">Handling Rude People</h3>
+            <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Stay composed</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav aria-label="Main navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface-container-low border-t border-light-outline px-6 py-2.5 z-30">
+    <ul class="grid grid-cols-3 items-center">
+      <li>
+        <a href="../home-dashboard-light/HomeDashboardLight.html" aria-current="page" class="flex flex-col items-center gap-1 text-light-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Home</span>
+        </a>
+      </li>
+      <li>
+        <a href="../streak-system/StreakSystem.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-on-light-surface">
+          <span class="material-symbols-outlined text-[22px]">local_fire_department</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Streak</span>
+        </a>
+      </li>
+      <li>
+        <a href="../profile/Profile.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-on-light-surface">
+          <span class="material-symbols-outlined text-[22px]">person</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Profile</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+
+</body></html>

@@ -1,0 +1,25 @@
+# Secrets & Env
+.env
+backend/.env
+mobile/android/key.properties
+*.jks
+*.keystore
+
+# Node / Backend
+backend/node_modules/
+backend/dist/
+backend/coverage/
+
+# Flutter / Mobile
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

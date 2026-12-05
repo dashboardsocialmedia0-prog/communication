@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard — Speak with Subha</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFFFFF',
+        'on-primary': '#0A0A0A',
+        'primary-container': '#262626',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D4D4D4',
+        'on-secondary': '#0A0A0A',
+        'secondary-container': '#1F1F1F',
+        'on-secondary-container': '#F5F5F5',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A3A3A3',
+        'surface-container-low': '#121212',
+        'surface-container': '#171717',
+        'surface-container-high': '#242424',
+        'outline': '#333333',
+        'outline-variant': '#525252',
+        'success': '#FFFFFF',
+        'on-success': '#0A0A0A',
+        'warning': '#D4D4D4',
+        'on-warning': '#0A0A0A',
+        'error': '#FFFFFF',
+        'on-error': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'on-light-primary': '#FFFFFF',
+        'light-primary-container': '#E5E5E5',
+        'on-light-primary-container': '#0A0A0A',
+        'light-secondary': '#525252',
+        'on-light-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBEBEB',
+        'on-light-secondary-container': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'on-light-surface': '#0A0A0A',
+        'light-on-surface-variant': '#525252',
+        'light-surface-container-low': '#FAFAFA',
+        'light-surface-container': '#F5F5F5',
+        'light-surface-container-high': '#E5E5E5',
+        'light-outline': '#D4D4D4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto px-4 py-6 flex flex-col gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center gap-3">
+      <a href="../streak-system/StreakSystem.html" aria-label="Back to Streak" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline text-on-surface hover:bg-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <div class="flex flex-col">
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Streak Leaderboard</h1>
+        <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Public streak rankings across active speakers</p>
+      </div>
+    </header>
+
+    <!-- Top 3 Podium -->
+    <section class="rounded-xl bg-surface-container border border-outline p-5 grid grid-cols-3 items-end gap-3 text-center">
+      <!-- 2nd Place -->
+      <div class="flex flex-col items-center gap-2">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB4rKF3sX_nSfw8UZcdnug6E7-a_FnClLhJNCD_HTY0NWO_THFw_49HGWqUNAdoLJUa3q_edXZuoZIEgKBCOytq7yYb561DTIeJT90JgYNRKnhB7dBHMy1lN2naAH8vx_6XyBfNo1OvA9B6AFYg7etYV9IT-7mROkgNIhyoNvtzChn-LpTapQPn5wTSwBSh59OdmwTNXj0cbnooFXD9vvNrfzwF6scICJHB_yBbx63Tb-QFnWDFfg" alt="Meera S." class="w-14 h-14 rounded-full object-cover border-2 border-secondary">
+        <div class="flex flex-col">
+          <span class="font-title text-label-lg text-on-surface" data-design-text-token="label-lg">Meera S.</span>
+          <span class="font-mono text-label-md text-on-secondary-container tabular-nums" data-design-text-token="label-md">29d</span>
+        </div>
+        <div class="w-full py-3 rounded-t-md bg-surface-container-high border border-outline font-mono text-title-lg text-on-surface">2</div>
+      </div>
+
+      <!-- 1st Place -->
+      <div class="flex flex-col items-center gap-2">
+        <span class="material-symbols-outlined text-[22px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">workspace_premium</span>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBe-wSWWXPW4uMeV0H8HT7-m97PEmw6WKDFOtcetPQG_cY0WyqrsbDQ7C3hv8130EqGVZINb89XeglkMgCgiMuBkKGb9V4n7Is3Vv0V5Qv2QDRCT8ta8yIOXnvIF3vUcZQW5lD3sASleZcl3muSW-srHusf7Zf4E7WEwxz2hbk6MEHFjqE9-6Jf2dXsWbImu22CCyhW7r-Wb5PdKIAl1yA-o3J12voyVzT9Gr4bbng0s6ienxF6T5wItQ" alt="Karthik R." class="w-16 h-16 rounded-full object-cover border-2 border-primary">
+        <div class="flex flex-col">
+          <span class="font-title text-label-lg text-on-surface" data-design-text-token="label-lg">Karthik R.</span>
+          <span class="font-mono text-label-md text-primary tabular-nums" data-design-text-token="label-md">41d</span>
+        </div>
+        <div class="w-full py-5 rounded-t-md bg-primary-container border border-primary/50 font-mono text-title-lg text-on-primary-container">1</div>
+      </div>
+
+      <!-- 3rd Place -->
+      <div class="flex flex-col items-center gap-2">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCQ0_pwIVvsfLURdVpce3vBrhbinWy_z4rrb_LpK471bX3TOhwonF-FXinOXIpC85yVS3UZ2DVFf00fsh4XOPchUslwGJmd4gIMa8rlYAmzVAwMPznTcsZAzv9Vih-XUbR9riSpKA4DTvAilc5L04NQXi0jl4F9YagqnKnT8gN8EZ8hZMGcCpmmY0oOJ67uxQDseKzaZk3yO3JL-XitEOQBWjZJCJFeEBWY4K3K7UQi76iIVXhlxQ" alt="Rohan V." class="w-14 h-14 rounded-full object-cover border-2 border-outline-variant">
+        <div class="flex flex-col">
+          <span class="font-title text-label-lg text-on-surface" data-design-text-token="label-lg">Rohan V.</span>
+          <span class="font-mono text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">24d</span>
+        </div>
+        <div class="w-full py-2 rounded-t-md bg-surface-container-high border border-outline font-mono text-title-lg text-on-surface">3</div>
+      </div>
+    </section>
+
+    <!-- Your Ranking Banner -->
+    <section class="rounded-lg bg-secondary-container/50 border border-secondary/50 p-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="font-mono text-title-lg text-on-secondary-container tabular-nums" data-design-text-token="title-lg">#4</span>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB9cTANdawAS8KutPTIHm_1Mi-CmiQN7zAdtaCA-xieQ7cHfB9jY6-hrAn5nvxmvi5tHh4p-4_G3_eW5cMWW79WV_8H9IRONurDEtX-2CMWXc51u8M_d5czNab8QHdhYjvi6yXvtRSbPJ7E3rqQNClMTE46VOwQBJGbEKFziS6YZEV-PAsTJCe1OiaYge_Jd8Eh-IVNA8-Oy_dImPdRsn5kOP9EnP1XZj99PCP1DsbMOKDl538WC4U-" alt="Ananya K." class="w-10 h-10 rounded-full object-cover border border-secondary">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ananya K. (You)</span>
+          <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Your current ranking</span>
+        </div>
+      </div>
+      <span class="font-mono text-label-lg text-primary tabular-nums" data-design-text-token="label-lg">12 Days</span>
+    </section>
+
+    <!-- Overall Rankings List -->
+    <section class="flex flex-col gap-2.5">
+      <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Overall Streak Rankings</h2>
+      <div class="rounded-lg bg-surface-container border border-outline divide-y divide-outline">
+        <div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="font-mono text-label-lg text-on-surface-variant w-6">#5</span><span class="font-body text-body-md text-on-surface">Divya P.</span></div><span class="font-mono text-label-md text-on-surface-variant tabular-nums">10 Days</span></div>
+        <div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="font-mono text-label-lg text-on-surface-variant w-6">#6</span><span class="font-body text-body-md text-on-surface">Arjun M.</span></div><span class="font-mono text-label-md text-on-surface-variant tabular-nums">9 Days</span></div>
+        <div class="px-4 py-3 flex items-center justify-between"><div class="flex items-center gap-3"><span class="font-mono text-label-lg text-on-surface-variant w-6">#7</span><span class="font-body text-body-md text-on-surface">Priya N.</span></div><span class="font-mono text-label-md text-on-surface-variant tabular-nums">7 Days</span></div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

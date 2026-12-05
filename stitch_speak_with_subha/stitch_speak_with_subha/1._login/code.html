@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Speak with Subha</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFFFFF',
+        'on-primary': '#0A0A0A',
+        'primary-container': '#262626',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D4D4D4',
+        'on-secondary': '#0A0A0A',
+        'secondary-container': '#1F1F1F',
+        'on-secondary-container': '#F5F5F5',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A3A3A3',
+        'surface-container-low': '#121212',
+        'surface-container': '#171717',
+        'surface-container-high': '#242424',
+        'outline': '#333333',
+        'outline-variant': '#525252',
+        'success': '#FFFFFF',
+        'on-success': '#0A0A0A',
+        'warning': '#D4D4D4',
+        'on-warning': '#0A0A0A',
+        'error': '#FFFFFF',
+        'on-error': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'on-light-primary': '#FFFFFF',
+        'light-primary-container': '#E5E5E5',
+        'on-light-primary-container': '#0A0A0A',
+        'light-secondary': '#525252',
+        'on-light-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBEBEB',
+        'on-light-secondary-container': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'on-light-surface': '#0A0A0A',
+        'light-on-surface-variant': '#525252',
+        'light-surface-container-low': '#FAFAFA',
+        'light-surface-container': '#F5F5F5',
+        'light-surface-container-high': '#E5E5E5',
+        'light-outline': '#D4D4D4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[390px] mx-auto px-4 py-8 flex flex-col justify-between gap-8 relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Subtle ambient orb glow -->
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-secondary/15 blur-3xl"></div>
+
+    <header class="flex flex-col items-center text-center gap-3 pt-4 relative z-10">
+      <div class="w-16 h-16 rounded-xl bg-surface-container border border-outline flex items-center justify-center shadow-lg">
+        <svg viewBox="0 0 48 48" class="w-10 h-10" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="subhaLogoGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="100%" stop-color="#A3A3A3"></stop>
+            </linearGradient>
+          </defs>
+          <circle cx="24" cy="24" r="18" stroke="url(#subhaLogoGrad)" stroke-width="2.5"></circle>
+          <rect x="14" y="19" width="3" height="10" rx="1.5" fill="#FFFFFF"></rect>
+          <rect x="20" y="13" width="3" height="22" rx="1.5" fill="#FFFFFF"></rect>
+          <rect x="26" y="16" width="3" height="16" rx="1.5" fill="#A3A3A3"></rect>
+          <rect x="32" y="20" width="3" height="8" rx="1.5" fill="#FFFFFF"></rect>
+        </svg>
+      </div>
+      <div class="flex flex-col gap-1">
+        <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">Speak with Subha</h1>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Understand People. Improve Yourself.</p>
+      </div>
+    </header>
+
+    <section class="flex flex-col gap-5 relative z-10">
+      <div id="login-alert" role="alert" class="hidden rounded-md bg-error/15 border border-error px-3.5 py-2.5 flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">error</span>
+        <span id="login-alert-text" class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Incorrect username or password.</span>
+      </div>
+
+      <form id="login-form" novalidate class="flex flex-col gap-4">
+        <!-- COMPONENT: input-field-icon -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Username or Email</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">person</span>
+            <input id="login-identity" type="text" autocomplete="username" placeholder="ananya@example.com" class="w-full rounded-md bg-surface-container border border-outline pl-11 pr-4 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+          </div>
+          <span id="login-identity-error" role="alert" class="hidden font-body text-label-md text-error" data-design-text-token="label-md">Username or email is required.</span>
+        </label>
+
+        <!-- COMPONENT: input-field-password -->
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5 w-full">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">lock</span>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-md bg-surface-container border border-outline pl-11 pr-11 py-3 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            <button id="toggle-login-password" type="button" aria-label="Show password" class="absolute right-3 text-on-surface-variant hover:text-on-surface p-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span id="toggle-login-icon" class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+          <span id="login-password-error" role="alert" class="hidden font-body text-label-md text-error" data-design-text-token="label-md">Password is required.</span>
+        </label>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="remember-me" type="checkbox" checked class="w-4 h-4 rounded-sm bg-surface-container border-outline text-primary focus:ring-primary focus:ring-offset-surface">
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Remember me</span>
+          </label>
+          <a href="../forgot-password/ForgotPassword.html" class="font-label text-label-lg text-secondary hover:underline" data-design-text-token="label-lg">Forgot Password?</a>
+        </div>
+
+        <!-- COMPONENT: button-primary -->
+        <button id="login-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-2 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span id="login-spinner" class="hidden w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
+          <span id="login-btn-label" data-design-text-token="label-lg">Login</span>
+        </button>
+      </form>
+    </section>
+
+    <footer class="flex flex-col items-center gap-3 pb-2 relative z-10">
+      <p class="font-body text-body-md text-on-surface-variant text-center" data-design-text-token="body-md">
+        New to Speak with Subha?
+        <a href="../create-account/CreateAccount.html" class="font-label text-label-lg text-primary hover:underline ml-1" data-design-text-token="label-lg">Create New Account</a>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('login-form');
+      const identity = document.getElementById('login-identity');
+      const password = document.getElementById('login-password');
+      const identityErr = document.getElementById('login-identity-error');
+      const passwordErr = document.getElementById('login-password-error');
+      const alertBox = document.getElementById('login-alert');
+      const toggleBtn = document.getElementById('toggle-login-password');
+      const toggleIcon = document.getElementById('toggle-login-icon');
+      const submitBtn = document.getElementById('login-submit');
+      const spinner = document.getElementById('login-spinner');
+      const btnLabel = document.getElementById('login-btn-label');
+
+      toggleBtn.addEventListener('click', function () {
+        const isPass = password.type === 'password';
+        password.type = isPass ? 'text' : 'password';
+        toggleIcon.textContent = isPass ? 'visibility_off' : 'visibility';
+        toggleBtn.setAttribute('aria-label', isPass ? 'Hide password' : 'Show password');
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alertBox.classList.add('hidden');
+        identityErr.classList.add('hidden');
+        passwordErr.classList.add('hidden');
+
+        let valid = true;
+        if (!identity.value.trim()) {
+          identityErr.classList.remove('hidden');
+          identity.setAttribute('aria-invalid', 'true');
+          valid = false;
+        } else {
+          identity.removeAttribute('aria-invalid');
+        }
+        if (!password.value) {
+          passwordErr.classList.remove('hidden');
+          password.setAttribute('aria-invalid', 'true');
+          valid = false;
+        } else {
+          password.removeAttribute('aria-invalid');
+        }
+        if (!valid) return;
+
+        submitBtn.disabled = true;
+        spinner.classList.remove('hidden');
+        btnLabel.textContent = 'Signing in...';
+
+        setTimeout(function () {
+          if (identity.value.trim().toLowerCase() === 'wrong@example.com' || password.value === 'wrong') {
+            submitBtn.disabled = false;
+            spinner.classList.add('hidden');
+            btnLabel.textContent = 'Login';
+            alertBox.classList.remove('hidden');
+            return;
+          }
+          try {
+            localStorage.setItem('subha_auth_user', identity.value.trim());
+          } catch (err) {}
+          window.location.href = '../home-dashboard/HomeDashboard.html';
+        }, 700);
+      });
+    })();
+  </script>
+
+
+</body></html>

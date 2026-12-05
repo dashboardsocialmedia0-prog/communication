@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Emotion {
+  ANGRY
+  SAD
+  FRUSTRATED
+  IMPATIENT
+  CONFUSED
+  HAPPY
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  TERMINATED_LIMIT
+  TERMINATED_TIMEOUT
+  TERMINATED_ERROR
+}
+
+enum ReportStatus {
+  PENDING
+  COMPLETED
+  INSUFFICIENT_DATA
+  FAILED
+}
+
+enum NotificationType {
+  DAILY_REMINDER
+  STREAK_WARNING
+  REPORT_READY
+  DAILY_LIMIT_WARNING
+  TOP3_ENTERED
+  TOP3_LEFT
+}
+
+model Country {
+  id     Int     @id @default(autoincrement())
+  code   String  @unique @db.VarChar(3)
+  name   String  @unique @db.VarChar(120)
+  states State[]
+  users  User[]
+
+  @@map("countries")
+}
+
+model State {
+  id        Int        @id @default(autoincrement())
+  countryId Int        @map("country_id")
+  code      String     @db.VarChar(16)
+  name      String     @db.VarChar(120)
+  country   Country    @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  districts District[]
+  users     User[]
+
+  @@unique([countryId, name])
+  @@index([countryId])
+  @@map("states")
+}
+
+model District {
+  id      Int    @id @default(autoincrement())
+  stateId Int    @map("state_id")
+  name    String @db.VarChar(120)
+  state   State  @relation(fields: [stateId], references: [id], onDelete: Cascade)
+  users   User[]
+
+  @@unique([stateId, name])
+  @@index([stateId])
+  @@map("districts")
+}
+
+model User {
+  id                  String    @id @default(uuid())
+  name                String    @db.VarChar(120)
+  email               String    @unique @db.VarChar(255)
+  phone               String    @unique @db.VarChar(32)
+  dateOfBirth         DateTime  @map("date_of_birth") @db.Date
+  countryId           Int       @map("country_id")
+  stateId             Int       @map("state_id")
+  districtId          Int       @map("district_id")
+  passwordHash        String    @map("password_hash")
+  timezone            String    @default("Asia/Kolkata") @db.VarChar(64)
+  consentVersion      String?   @map("consent_version") @db.VarChar(32)
+  consentAcceptedAt   DateTime? @map("consent_accepted_at")
+  currentStreak       Int       @default(0) @map("current_streak")
+  longestStreak       Int       @default(0) @map("longest_streak")
+  lastQualifyingDate  String?   @map("last_qualifying_date") @db.VarChar(10)
+  streakAchievedAt    DateTime? @map("streak_achieved_at")
+  notificationPrefs   Json      @default("{\"DAILY_REMINDER\":true,\"STREAK_WARNING\":true,\"REPORT_READY\":true,\"DAILY_LIMIT_WARNING\":true,\"TOP3_ENTERED\":true,\"TOP3_LEFT\":true}") @map("notification_prefs")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  country             Country              @relation(fields: [countryId], references: [id])
+  state               State                @relation(fields: [stateId], references: [id])
+  district            District             @relation(fields: [districtId], references: [id])
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  dailyUsages         DailyUsage[]
+  callSessions        CallSession[]
+  reports             ConversationReport[]
+  deviceTokens        DeviceToken[]
+  notificationLogs    NotificationLog[]
+
+  @@index([currentStreak, longestStreak, streakAchievedAt])
+  @@map("users")
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid())
+  tokenHash         String    @unique @map("token_hash")
+  familyId          String    @map("family_id")
+  userId            String    @map("user_id")
+  deviceId          String    @map("device_id") @db.VarChar(128)
+  ipAddress         String    @map("ip_address") @db.VarChar(64)
+  userAgent         String    @map("user_agent") @db.VarChar(512)
+  expiresAt         DateTime  @map("expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  replacedByTokenId String?   @map("replaced_by_token_id")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique @map("token_hash")
+  userId    String    @map("user_id")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Scenario {
+  id                  String        @id @default(uuid())
+  industry            String        @db.VarChar(80)
+  title               String        @db.VarChar(160)
+  issue               String        @db.Text
+  initialEmotion      Emotion       @map("initial_emotion")
+  difficulty          Difficulty    @default(MEDIUM)
+  systemPromptContext String        @map("system_prompt_context") @db.Text
+  isActive            Boolean       @default(true) @map("is_active")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  callSessions        CallSession[]
+
+  @@map("scenarios")
+}
+
+model DailyUsage {
+  id            String    @id @default(uuid())
+  userId        String    @map("user_id")
+  localDate     String    @map("local_date") @db.VarChar(10)
+  secondsUsed   Int       @default(0) @map("seconds_used")
+  warningSentAt DateTime? @map("warning_sent_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, localDate])
+  @@index([userId, localDate])
+  @@map("daily_usage")
+}
+
+model CallSession {
+  id                  String        @id @default(uuid())
+  idempotencyKey      String        @unique @map("idempotency_key") @db.VarChar(128)
+  userId              String        @map("user_id")
+  scenarioId          String        @map("scenario_id")
+  status              SessionStatus @default(ACTIVE)
+  localDate           String        @map("local_date") @db.VarChar(10)
+  startedAt           DateTime      @default(now()) @map("started_at")
+  endedAt             DateTime?     @map("ended_at")
+  lastHeartbeatAt     DateTime      @default(now()) @map("last_heartbeat_at")
+  durationSeconds     Int           @default(0) @map("duration_seconds")
+  userSpeechSeconds   Int           @default(0) @map("user_speech_seconds")
+  languageDetected    String        @default("en") @map("language_detected") @db.VarChar(16)
+  currentEmotion      Emotion       @map("current_emotion")
+  interruptionCount   Int           @default(0) @map("interruption_count")
+  wordsPerMinute      Int           @default(0) @map("words_per_minute")
+  encryptedTranscript String?       @map("encrypted_transcript") @db.Text
+  resumeTokenHash     String?       @map("resume_token_hash")
+  endReason           String?       @map("end_reason") @db.VarChar(64)
+  streakQualified     Boolean       @default(false) @map("streak_qualified")
+  createdAt           DateTime      @default(now()) @map("created_at")
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenario Scenario            @relation(fields: [scenarioId], references: [id])
+  report   ConversationReport?
+
+  @@index([userId, localDate])
+  @@index([userId, status])
+  @@map("call_sessions")
+}
+
+model ConversationReport {
+  id                       String       @id @default(uuid())
+  sessionId                String       @unique @map("session_id")
+  userId                   String       @map("user_id")
+  rubricVersion            String       @map("rubric_version") @db.VarChar(32)
+  status                   ReportStatus @default(PENDING)
+  overallScore             Int?         @map("overall_score")
+  toneScore                Int?         @map("tone_score")
+  politenessScore          Int?         @map("politeness_score")
+  empathyScore             Int?         @map("empathy_score")
+  problemSolvingScore      Int?         @map("problem_solving_score")
+  emotionalControlScore    Int?         @map("emotional_control_score")
+  scenarioCorrectnessScore Int?         @map("scenario_correctness_score")
+  strengths                Json?
+  mistakes                 Json?
+  improvedPhrases          Json?        @map("improved_phrases")
+  nextRecommendation       String?      @map("next_recommendation") @db.Text
+  insufficientDataReason   String?      @map("insufficient_data_reason") @db.VarChar(255)
+  createdAt                DateTime     @default(now()) @map("created_at")
+  updatedAt                DateTime     @updatedAt @map("updated_at")
+
+  session CallSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("conversation_reports")
+}
+
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  fcmToken  String   @unique @map("fcm_token") @db.VarChar(512)
+  platform  String   @db.VarChar(16)
+  deviceId  String   @map("device_id") @db.VarChar(128)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+model NotificationLog {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  dedupeKey String           @unique @map("dedupe_key") @db.VarChar(160)
+  type      NotificationType
+  title     String           @db.VarChar(160)
+  body      String           @db.Text
+  sentAt    DateTime         @default(now()) @map("sent_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sentAt])
+  @@map("notification_logs")
+}

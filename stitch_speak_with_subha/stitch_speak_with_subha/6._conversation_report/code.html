@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversation Report — Speak with Subha</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFFFFF',
+        'on-primary': '#0A0A0A',
+        'primary-container': '#262626',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#D4D4D4',
+        'on-secondary': '#0A0A0A',
+        'secondary-container': '#1F1F1F',
+        'on-secondary-container': '#F5F5F5',
+        'surface': '#0A0A0A',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A3A3A3',
+        'surface-container-low': '#121212',
+        'surface-container': '#171717',
+        'surface-container-high': '#242424',
+        'outline': '#333333',
+        'outline-variant': '#525252',
+        'success': '#FFFFFF',
+        'on-success': '#0A0A0A',
+        'warning': '#D4D4D4',
+        'on-warning': '#0A0A0A',
+        'error': '#FFFFFF',
+        'on-error': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'on-light-primary': '#FFFFFF',
+        'light-primary-container': '#E5E5E5',
+        'on-light-primary-container': '#0A0A0A',
+        'light-secondary': '#525252',
+        'on-light-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBEBEB',
+        'on-light-secondary-container': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'on-light-surface': '#0A0A0A',
+        'light-on-surface-variant': '#525252',
+        'light-surface-container-low': '#FAFAFA',
+        'light-surface-container': '#F5F5F5',
+        'light-surface-container-high': '#E5E5E5',
+        'light-outline': '#D4D4D4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '260ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-4 py-6 flex flex-col gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../home-dashboard/HomeDashboard.html" aria-label="Back to Home" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Your Conversation Analysis</h1>
+          <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Angry Customer · Today, 10:14 AM · 06:42</p>
+        </div>
+      </div>
+      <button type="button" aria-label="Share Report" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline text-on-surface hover:bg-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]">share</span>
+      </button>
+    </header>
+
+    <!-- Overall Score Card -->
+    <section class="rounded-xl bg-surface-container border border-outline p-5 flex items-center justify-between gap-4">
+      <div class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Overall Communication Score</span>
+        <div class="flex items-baseline gap-1">
+          <span class="font-mono text-display-lg-mobile text-primary tabular-nums" data-design-text-token="display-lg-mobile">86</span>
+          <span class="font-mono text-title-md text-on-surface-variant tabular-nums" data-design-text-token="title-md">/ 100</span>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+          You maintained a calm tone during the conversation, but you could have shown more empathy before offering a solution.
+        </p>
+      </div>
+    </section>
+
+    <!-- 10 Analysis Categories -->
+    <section class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-3.5">
+      <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Communication Breakdown</h2>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Emotional Control</span><span class="font-mono text-primary tabular-nums">92%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[92%] rounded-full bg-primary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Listening Skills</span><span class="font-mono text-on-secondary-container tabular-nums">88%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[88%] rounded-full bg-secondary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Response Quality</span><span class="font-mono text-primary tabular-nums">84%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[84%] rounded-full bg-primary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Customer Handling</span><span class="font-mono text-on-secondary-container tabular-nums">85%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[85%] rounded-full bg-secondary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Confidence</span><span class="font-mono text-primary tabular-nums">89%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[89%] rounded-full bg-primary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Empathy</span><span class="font-mono text-warning tabular-nums">74%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[74%] rounded-full bg-warning"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Problem Solving</span><span class="font-mono text-primary tabular-nums">87%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[87%] rounded-full bg-primary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Clarity of Communication</span><span class="font-mono text-on-secondary-container tabular-nums">90%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[90%] rounded-full bg-secondary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Patience</span><span class="font-mono text-primary tabular-nums">91%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[91%] rounded-full bg-primary"></div></div></div>
+        <div class="flex flex-col gap-1"><div class="flex justify-between font-label text-label-md"><span class="text-on-surface" data-design-text-token="label-md">Professionalism</span><span class="font-mono text-on-secondary-container tabular-nums">93%</span></div><div class="h-1.5 rounded-full bg-surface-container-high"><div class="h-full w-[93%] rounded-full bg-secondary"></div></div></div>
+      </div>
+    </section>
+
+    <!-- Detailed Qualitative Sections -->
+    <section class="flex flex-col gap-3">
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-success" data-design-text-token="title-md">What You Did Well</h3>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Allowed Subha to finish speaking without interrupting, kept vocal pitch steady, and offered a concrete resolution timeline.</p>
+      </article>
+
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-warning" data-design-text-token="title-md">Where You Need Improvement</h3>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Acknowledge the customer&#39;s frustration explicitly in your opening sentence before jumping to policy steps.</p>
+      </article>
+
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">How You Handled the Situation</h3>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">De-escalated an escalated complaint within 4 turns by shifting from defensive explanation to collaborative ownership.</p>
+      </article>
+
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Best Response You Gave</h3>
+        <p class="font-body text-body-md text-on-surface italic" data-design-text-token="body-md">&#34;I understand why waiting three days without an update is frustrating. Let me personally check your ticket right now.&#34;</p>
+      </article>
+
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-on-secondary-container" data-design-text-token="title-md">Better Response Suggestions</h3>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Try: &#34;You&#39;re right to expect a faster update—I&#39;m sorry we missed that. Here is what I can fix in the next 10 minutes.&#34;</p>
+      </article>
+
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Emotional Reactions Observed</h3>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Observable behaviour: steady pacing (128 wpm) and brief pauses before replying, suggesting composed restraint under pressure rather than rushed defensiveness.</p>
+      </article>
+
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-error" data-design-text-token="title-md">Communication Mistakes</h3>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Used &#34;actually, our policy says...&#34; once at 01:42, which briefly triggered pushback from Subha.</p>
+      </article>
+
+      <article class="rounded-lg bg-surface-container border border-outline p-4 flex flex-col gap-1.5">
+        <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Personal Improvement Tips</h3>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Practice the Validate → Clarify → Solve sequence on your next Customer Complaints session.</p>
+      </article>
+    </section>
+
+    <!-- Actions -->
+    <footer class="grid grid-cols-2 gap-3 pb-4">
+      <a href="../voice-call/VoiceCall.html" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-95" data-design-text-token="label-lg">Try Again</a>
+      <a href="../home-dashboard/HomeDashboard.html" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-md bg-surface-container-high text-on-surface border border-outline font-label text-label-lg hover:bg-surface-container" data-design-text-token="label-lg">Back to Home</a>
+    </footer>
+  </div>
+
+
+</body></html>
