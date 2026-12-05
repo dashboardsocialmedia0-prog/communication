@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../core/config/app_config.dart';
@@ -13,6 +17,24 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../auth/presentation/auth_controller.dart';
+
+class _MemoryWavSource extends StreamAudioSource {
+  _MemoryWavSource(this._bytes);
+  final Uint8List _bytes;
+
+  @override
+  Future<StreamAudioResponse> request([int? start, int? end]) async {
+    final s = start ?? 0;
+    final e = end ?? _bytes.length;
+    return StreamAudioResponse(
+      sourceLength: _bytes.length,
+      contentLength: e - s,
+      offset: s,
+      stream: Stream.value(_bytes.sublist(s, e)),
+      contentType: 'audio/wav',
+    );
+  }
+}
 
 class VoiceCallScreen extends ConsumerStatefulWidget {
   const VoiceCallScreen({super.key, this.scenarioId});
@@ -24,6 +46,9 @@ class VoiceCallScreen extends ConsumerStatefulWidget {
 
 class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
   WebSocketChannel? _channel;
+  final AudioRecorder _recorder = AudioRecorder();
+  final AudioPlayer _player = AudioPlayer();
+  StreamSubscription<Uint8List>? _micSub;
   Timer? _callTimer;
   Timer? _heartbeatTimer;
 
@@ -39,6 +64,11 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
   bool _permanentlyDenied = false;
   String? _error;
 
+  // VAD + TTS playback buffers
+  bool _userHasSpoken = false;
+  DateTime _lastSpeechAt = DateTime.now();
+  final BytesBuilder _ttsBuffer = BytesBuilder(copy: false);
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +79,9 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
   void dispose() {
     _callTimer?.cancel();
     _heartbeatTimer?.cancel();
+    _micSub?.cancel();
+    _recorder.dispose();
+    _player.dispose();
     _channel?.sink.close();
     super.dispose();
   }
@@ -94,6 +127,8 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
         'sessionId': _sessionId,
       }));
 
+      await _startMicStream();
+
       _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
         setState(() {
@@ -113,8 +148,92 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
     }
   }
 
+  Future<void> _startMicStream() async {
+    final stream = await _recorder.startStream(
+      const RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: 16000,
+        numChannels: 1,
+        echoCancel: true,
+        noiseSuppress: true,
+        autoGain: true,
+      ),
+    );
+
+    _micSub = stream.listen((Uint8List pcmChunk) {
+      if (_muted || _channel == null) return;
+
+      final rms = _computeRms(pcmChunk);
+      if (rms > 650) {
+        // Barge-in: stop AI playback immediately if user starts speaking
+        if (_player.playing) {
+          _player.stop();
+          _ttsBuffer.clear();
+          _channel?.sink.add(jsonEncode({'type': 'barge_in'}));
+        }
+        _userHasSpoken = true;
+        _lastSpeechAt = DateTime.now();
+        _channel!.sink.add(pcmChunk);
+      } else if (_userHasSpoken) {
+        _channel!.sink.add(pcmChunk);
+        if (DateTime.now().difference(_lastSpeechAt).inMilliseconds >= 1200) {
+          _userHasSpoken = false;
+          _channel!.sink.add(jsonEncode({'type': 'user.turn.end'}));
+        }
+      }
+    });
+  }
+
+  double _computeRms(Uint8List pcm16) {
+    if (pcm16.length < 2) return 0;
+    final bd = ByteData.sublistView(pcm16);
+    final samples = pcm16.length ~/ 2;
+    double sumSq = 0;
+    for (int i = 0; i < samples; i++) {
+      final s = bd.getInt16(i * 2, Endian.little);
+      sumSq += s * s;
+    }
+    return sqrt(sumSq / samples);
+  }
+
+  Uint8List _wrapPcm16AsWav(Uint8List pcm, {int sampleRate = 16000}) {
+    final byteRate = sampleRate * 2;
+    final header = ByteData(44);
+    header.setUint32(0, 0x52494646, Endian.big); // RIFF
+    header.setUint32(4, 36 + pcm.length, Endian.little);
+    header.setUint32(8, 0x57415645, Endian.big); // WAVE
+    header.setUint32(12, 0x666d7420, Endian.big); // fmt
+    header.setUint32(16, 16, Endian.little);
+    header.setUint16(20, 1, Endian.little); // PCM
+    header.setUint16(22, 1, Endian.little); // mono
+    header.setUint32(24, sampleRate, Endian.little);
+    header.setUint32(28, byteRate, Endian.little);
+    header.setUint16(32, 2, Endian.little);
+    header.setUint16(34, 16, Endian.little);
+    header.setUint32(36, 0x64617461, Endian.big); // data
+    header.setUint32(40, pcm.length, Endian.little);
+    final out = Uint8List(44 + pcm.length);
+    out.setRange(0, 44, header.buffer.asUint8List());
+    out.setRange(44, out.length, pcm);
+    return out;
+  }
+
+  Future<void> _playBufferedTts() async {
+    final pcm = _ttsBuffer.takeBytes();
+    if (pcm.isEmpty) return;
+    final wav = _wrapPcm16AsWav(pcm);
+    try {
+      await _player.setAudioSource(_MemoryWavSource(wav));
+      await _player.play();
+    } catch (_) {}
+  }
+
   void _onWsMessage(dynamic event) {
     if (!mounted) return;
+    if (event is List<int>) {
+      _ttsBuffer.add(event);
+      return;
+    }
     if (event is String) {
       final data = jsonDecode(event) as Map<String, dynamic>;
       switch (data['type']) {
@@ -127,7 +246,17 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
         case 'ai.emotion':
           setState(() => _emotion = data['emotion']?.toString() ?? _emotion);
         case 'ai.text.delta':
-          setState(() => _liveCaption = '${_liveCaption == 'Listening... speak naturally in English or Tamil.' ? '' : _liveCaption}${data['delta']}');
+          setState(() {
+            final base = _liveCaption.startsWith('Listening') || _liveCaption.startsWith('You:')
+                ? ''
+                : _liveCaption;
+            _liveCaption = '$base${data['delta']}';
+          });
+        case 'ai.turn.end':
+          _playBufferedTts();
+        case 'ai.barge_in_ack':
+          _player.stop();
+          _ttsBuffer.clear();
         case 'stt.final':
           setState(() => _liveCaption = 'You: ${data['text']}');
         case 'usage.warning':
@@ -152,6 +281,9 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
   Future<void> _endCall() async {
     _callTimer?.cancel();
     _heartbeatTimer?.cancel();
+    await _micSub?.cancel();
+    await _recorder.stop();
+    await _player.stop();
     _channel?.sink.add(jsonEncode({'type': 'session.end'}));
     await _channel?.sink.close();
     if (_sessionId != null) {
