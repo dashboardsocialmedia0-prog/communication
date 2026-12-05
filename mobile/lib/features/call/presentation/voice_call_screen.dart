@@ -12,7 +12,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-import '../../../core/config/app_config.dart';
+import '../../../core/config/env.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_button.dart';
@@ -183,7 +183,7 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
         final ticket = ticketRes.data!['ticket'] as String;
 
         currentStep = 'connect_socket';
-        final wsUri = Uri.parse('${AppConfig.wsBaseUrl}?ticket=$ticket');
+        final wsUri = Uri.parse('${Env.wsUrl}?ticket=$ticket');
         _channel = WebSocketChannel.connect(wsUri);
         await _channel!.ready;
 
