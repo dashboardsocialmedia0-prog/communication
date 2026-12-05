@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:record/record.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../core/config/app_config.dart';
@@ -54,48 +54,60 @@ class VoiceCallScreen extends ConsumerStatefulWidget {
 
 class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
   WebSocketChannel? _channel;
-  final AudioRecorder _recorder = AudioRecorder();
+  final SpeechToText _stt = SpeechToText();
+  final FlutterTts _localTts = FlutterTts();
   final AudioPlayer _player = AudioPlayer();
   final ScrollController _scrollCtrl = ScrollController();
-  StreamSubscription<Uint8List>? _micSub;
+
   Timer? _callTimer;
   Timer? _heartbeatTimer;
 
-  // Idempotent key reused across retries so Try Again never creates duplicate sessions
   final String _sessionIdempotencyKey = const Uuid().v4();
 
   String? _sessionId;
   String _scenarioTitle = 'Connecting to Subha...';
   String _emotion = 'FRIENDLY';
-  String _statusLabel = 'Waking up Subha voice server...';
+  String _statusLabel = 'Connecting to Subha...';
+  String _partialSpeech = '';
+  String _selectedLang = 'en'; // 'en' or 'ta'
   int _elapsedSeconds = 0;
   int _remainingSeconds = 3600;
   bool _muted = false;
-  bool _speakerOn = true;
   bool _isConnecting = true;
+  bool _isListening = false;
   bool _isAiSpeaking = false;
+  bool _sttReady = false;
   bool _permissionDenied = false;
   bool _permanentlyDenied = false;
   String? _error;
 
   final List<_ChatBubble> _messages = [];
-  bool _userHasSpoken = false;
-  DateTime _lastSpeechAt = DateTime.now();
   final BytesBuilder _ttsBuffer = BytesBuilder(copy: false);
 
   @override
   void initState() {
     super.initState();
+    _initLocalTts();
     _initChatSession();
+  }
+
+  Future<void> _initLocalTts() async {
+    await _localTts.setSpeechRate(0.5);
+    await _localTts.setPitch(1.08); // Warm natural female pitch
+    _localTts.setCompletionHandler(() {
+      if (!mounted) return;
+      setState(() => _isAiSpeaking = false);
+      if (!_muted) _startListening();
+    });
   }
 
   @override
   void dispose() {
     _callTimer?.cancel();
     _heartbeatTimer?.cancel();
-    _micSub?.cancel();
+    _stt.stop();
+    _localTts.stop();
     _scrollCtrl.dispose();
-    _recorder.dispose();
     _player.dispose();
     _channel?.sink.close();
     super.dispose();
@@ -131,6 +143,18 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
       }
       return;
     }
+
+    _sttReady = await _stt.initialize(
+      onStatus: (s) {
+        if (!mounted) return;
+        if (s == 'done' || s == 'notListening') {
+          setState(() => _isListening = false);
+        }
+      },
+      onError: (_) {
+        if (mounted) setState(() => _isListening = false);
+      },
+    );
 
     String currentStep = 'create_session';
     const maxAttempts = 3;
@@ -177,8 +201,6 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
           'sessionId': _sessionId,
         }));
 
-        await _startMicStream();
-
         _callTimer?.cancel();
         _callTimer = Timer.periodic(const Duration(seconds: 1), (_) {
           if (!mounted) return;
@@ -198,14 +220,11 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
             _isConnecting = false;
             _statusLabel = 'Listening — speak naturally in English or Tamil';
           });
+          _startListening();
         }
         return;
       } on DioException catch (e) {
-        if (kDebugMode) {
-          debugPrint('[Subha setup failed at $currentStep] status=${e.response?.statusCode} type=${e.type} data=${e.response?.data}');
-        }
         final code = e.response?.statusCode;
-        // Non-retryable client/policy errors
         if (code == 403) {
           if (mounted) {
             setState(() {
@@ -224,12 +243,10 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
           }
           return;
         }
-
         if (attempt < maxAttempts) {
           await Future<void>.delayed(Duration(seconds: attempt * 2));
           continue;
         }
-
         final friendly = switch (e.type) {
           DioExceptionType.connectionTimeout ||
           DioExceptionType.receiveTimeout ||
@@ -249,7 +266,6 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
         }
         return;
       } catch (e) {
-        if (kDebugMode) debugPrint('[Subha setup error at $currentStep] $e');
         if (attempt < maxAttempts) {
           await Future<void>.delayed(Duration(seconds: attempt * 2));
           continue;
@@ -265,58 +281,57 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
     }
   }
 
-  Future<void> _startMicStream() async {
-    await _micSub?.cancel();
-    final stream = await _recorder.startStream(
-      const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: 16000,
-        numChannels: 1,
-        echoCancel: true,
-        noiseSuppress: true,
-        autoGain: true,
-      ),
-    );
+  Future<void> _startListening() async {
+    if (!_sttReady || _muted || _isAiSpeaking || _channel == null) return;
+    if (_stt.isListening) return;
 
-    _micSub = stream.listen((Uint8List pcmChunk) {
-      if (_muted || _channel == null) return;
-
-      final rms = _computeRms(pcmChunk);
-      if (rms > 650) {
-        // Barge-in: stop AI playback within <200ms when user starts speaking
-        if (_player.playing || _isAiSpeaking) {
-          _player.stop();
-          _ttsBuffer.clear();
-          _isAiSpeaking = false;
-          _channel?.sink.add(jsonEncode({'type': 'barge_in'}));
-        }
-        if (!_userHasSpoken && mounted) {
-          setState(() => _statusLabel = 'Listening to you...');
-        }
-        _userHasSpoken = true;
-        _lastSpeechAt = DateTime.now();
-        _channel!.sink.add(pcmChunk);
-      } else if (_userHasSpoken) {
-        _channel!.sink.add(pcmChunk);
-        if (DateTime.now().difference(_lastSpeechAt).inMilliseconds >= 1100) {
-          _userHasSpoken = false;
-          if (mounted) setState(() => _statusLabel = 'Subha is thinking...');
-          _channel!.sink.add(jsonEncode({'type': 'user.turn.end'}));
-        }
-      }
+    setState(() {
+      _isListening = true;
+      _partialSpeech = '';
+      _statusLabel = _selectedLang == 'ta'
+          ? 'Listening in Tamil... speak naturally'
+          : 'Listening in English... speak naturally';
     });
+
+    await _stt.listen(
+      localeId: _selectedLang == 'ta' ? 'ta_IN' : 'en_IN',
+      listenOptions: SpeechListenOptions(
+        partialResults: true,
+        cancelOnError: false,
+        listenMode: ListenMode.dictation,
+      ),
+      pauseFor: const Duration(seconds: 2),
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() => _partialSpeech = result.recognizedWords);
+        if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
+          final spoken = result.recognizedWords.trim();
+          setState(() {
+            _isListening = false;
+            _partialSpeech = '';
+            _messages.add(_ChatBubble(isUser: true, text: spoken));
+            _statusLabel = 'Subha is replying...';
+          });
+          _scrollToBottom();
+          _channel?.sink.add(jsonEncode({
+            'type': 'user.text.turn',
+            'text': spoken,
+            'language': _selectedLang,
+          }));
+        }
+      },
+    );
   }
 
-  double _computeRms(Uint8List pcm16) {
-    if (pcm16.length < 2) return 0;
-    final bd = ByteData.sublistView(pcm16);
-    final samples = pcm16.length ~/ 2;
-    double sumSq = 0;
-    for (int i = 0; i < samples; i++) {
-      final s = bd.getInt16(i * 2, Endian.little);
-      sumSq += s * s;
+  Future<void> _interruptAi() async {
+    await _player.stop();
+    await _localTts.stop();
+    _ttsBuffer.clear();
+    _channel?.sink.add(jsonEncode({'type': 'barge_in'}));
+    if (mounted) {
+      setState(() => _isAiSpeaking = false);
+      _startListening();
     }
-    return sqrt(sumSq / samples);
   }
 
   Uint8List _wrapPcm16AsWav(Uint8List pcm, {int sampleRate = 16000}) {
@@ -341,35 +356,35 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
     return out;
   }
 
-  Future<void> _playBufferedTts() async {
+  Future<void> _speakReply(String fallbackText, String lang) async {
     final pcm = _ttsBuffer.takeBytes();
-    if (pcm.isEmpty) {
-      if (mounted) {
-        setState(() {
-          _isAiSpeaking = false;
-          _statusLabel = 'Listening — speak naturally in English or Tamil';
-        });
-      }
-      return;
+    if (mounted) {
+      setState(() {
+        _isAiSpeaking = true;
+        _statusLabel = 'Subha is speaking... (tap mic to interrupt)';
+      });
     }
-    final wav = _wrapPcm16AsWav(pcm);
-    try {
-      if (mounted) {
-        setState(() {
-          _isAiSpeaking = true;
-          _statusLabel = 'Subha is speaking... (speak anytime to interrupt)';
-        });
-      }
-      await _player.setAudioSource(_MemoryWavSource(wav));
-      await _player.play();
-      if (mounted) {
-        setState(() {
-          _isAiSpeaking = false;
-          _statusLabel = 'Listening — speak naturally in English or Tamil';
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _isAiSpeaking = false);
+
+    if (pcm.isNotEmpty) {
+      try {
+        final wav = _wrapPcm16AsWav(pcm);
+        await _player.setAudioSource(_MemoryWavSource(wav));
+        await _player.play();
+        if (mounted) {
+          setState(() => _isAiSpeaking = false);
+          if (!_muted) _startListening();
+        }
+        return;
+      } catch (_) {}
+    }
+
+    // Seamless on-device female TTS fallback if ElevenLabs audio wasn't sent
+    if (fallbackText.isNotEmpty) {
+      await _localTts.setLanguage(lang == 'ta' ? 'ta-IN' : 'en-IN');
+      await _localTts.speak(fallbackText);
+    } else if (mounted) {
+      setState(() => _isAiSpeaking = false);
+      if (!_muted) _startListening();
     }
   }
 
@@ -389,7 +404,7 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
             if (_messages.isEmpty) {
               _messages.add(_ChatBubble(
                 isUser: false,
-                text: 'Hi! Say hello in English or Tamil whenever you are ready.',
+                text: 'Hi! Speak naturally in English or Tamil whenever you are ready.',
                 emotion: _emotion,
               ));
             }
@@ -397,12 +412,6 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
           _scrollToBottom();
         case 'ai.emotion':
           setState(() => _emotion = data['emotion']?.toString() ?? _emotion);
-        case 'stt.final':
-          final txt = data['text']?.toString() ?? '';
-          if (txt.isNotEmpty) {
-            setState(() => _messages.add(_ChatBubble(isUser: true, text: txt)));
-            _scrollToBottom();
-          }
         case 'ai.text.delta':
           final delta = data['delta']?.toString() ?? '';
           setState(() {
@@ -414,11 +423,9 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
           });
           _scrollToBottom();
         case 'ai.turn.end':
-          _playBufferedTts();
-        case 'ai.barge_in_ack':
-          _player.stop();
-          _ttsBuffer.clear();
-          setState(() => _isAiSpeaking = false);
+          final text = data['text']?.toString() ?? (_messages.isNotEmpty ? _messages.last.text : '');
+          final lang = data['language']?.toString() ?? _selectedLang;
+          _speakReply(text, lang);
         case 'usage.warning':
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(data['message']?.toString() ?? '5 minutes remaining today')),
@@ -434,7 +441,7 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
           });
           _scrollToBottom();
         case 'error':
-          setState(() => _statusLabel = data['message']?.toString() ?? 'Voice hiccup — try speaking again');
+          setState(() => _statusLabel = data['message']?.toString() ?? 'Voice hiccup — tap mic to speak');
       }
     }
   }
@@ -450,8 +457,8 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
   Future<void> _endChat() async {
     _callTimer?.cancel();
     _heartbeatTimer?.cancel();
-    await _micSub?.cancel();
-    await _recorder.stop();
+    await _stt.stop();
+    await _localTts.stop();
     await _player.stop();
     _channel?.sink.add(jsonEncode({'type': 'session.end'}));
     await _channel?.sink.close();
@@ -524,16 +531,15 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
           ],
         ),
         actions: [
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(right: AppSpacing.sm),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: 4),
-              decoration: BoxDecoration(
-                color: cs.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppRadii.full),
-                border: Border.all(color: cs.outline),
-              ),
-              child: Text(_emotion, style: tt.labelSmall),
+          TextButton(
+            onPressed: () async {
+              await _stt.stop();
+              setState(() => _selectedLang = _selectedLang == 'en' ? 'ta' : 'en');
+              if (!_isAiSpeaking && !_muted) _startListening();
+            },
+            child: Text(
+              _selectedLang == 'en' ? 'EN' : 'தமிழ்',
+              style: tt.labelLarge?.copyWith(color: cs.primary),
             ),
           ),
           Center(
@@ -562,8 +568,23 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
                   : ListView.builder(
                       controller: _scrollCtrl,
                       padding: const EdgeInsets.all(AppSpacing.pageMargin),
-                      itemCount: _messages.length,
+                      itemCount: _messages.length + (_partialSpeech.isNotEmpty ? 1 : 0),
                       itemBuilder: (ctx, i) {
+                        if (i == _messages.length) {
+                          return Align(
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+                              decoration: BoxDecoration(
+                                color: cs.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(AppRadii.lg),
+                                border: Border.all(color: cs.outline),
+                              ),
+                              child: Text('$_partialSpeech ...', style: tt.bodyMedium),
+                            ),
+                          );
+                        }
                         final msg = _messages[i];
                         return Align(
                           alignment: msg.isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -615,19 +636,27 @@ class _VoiceCallScreenState extends ConsumerState<VoiceCallScreen> {
                         icon: _muted ? Icons.mic_off_rounded : Icons.mic_rounded,
                         label: _muted ? 'Muted' : 'Mic On',
                         highlighted: !_muted,
-                        onTap: () => setState(() => _muted = !_muted),
+                        onTap: () async {
+                          setState(() => _muted = !_muted);
+                          if (_muted) {
+                            await _stt.stop();
+                          } else if (!_isAiSpeaking) {
+                            _startListening();
+                          }
+                        },
                       ),
                       _VoiceAction(
-                        icon: _isAiSpeaking ? Icons.graphic_eq_rounded : Icons.record_voice_over_rounded,
-                        label: _isAiSpeaking ? 'Speaking' : 'Live',
+                        icon: _isAiSpeaking
+                            ? Icons.graphic_eq_rounded
+                            : (_isListening ? Icons.hearing_rounded : Icons.record_voice_over_rounded),
+                        label: _isAiSpeaking ? 'Interrupt' : (_isListening ? 'Listening' : 'Tap to Talk'),
                         highlighted: true,
                         large: true,
                         onTap: () {
                           if (_isAiSpeaking) {
-                            _player.stop();
-                            _ttsBuffer.clear();
-                            _channel?.sink.add(jsonEncode({'type': 'barge_in'}));
-                            setState(() => _isAiSpeaking = false);
+                            _interruptAi();
+                          } else if (!_isListening) {
+                            _startListening();
                           }
                         },
                       ),

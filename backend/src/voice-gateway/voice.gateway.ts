@@ -235,6 +235,15 @@ export class VoiceGateway implements OnGatewayConnection, OnGatewayDisconnect {
         break;
       }
 
+      case 'user.text.turn': {
+        const text = typeof msg.text === 'string' ? msg.text.trim() : '';
+        const langHint = msg.language === 'ta' ? 'ta' : 'en';
+        if (text) {
+          await this.processTextTurn(client, state, text, langHint);
+        }
+        break;
+      }
+
       case 'barge_in': {
         state.abortController?.abort();
         state.isAiSpeaking = false;
@@ -263,6 +272,101 @@ export class VoiceGateway implements OnGatewayConnection, OnGatewayDisconnect {
         client.close(1000, 'Session ended');
         break;
       }
+    }
+  }
+
+  private async processTextTurn(
+    client: WebSocket,
+    state: ActiveSocketState,
+    transcriptText: string,
+    langHint: 'en' | 'ta',
+  ) {
+    if (!state.scenario) return;
+    const words = transcriptText.split(/\s+/).length;
+    state.userSpeechSeconds += Math.max(2, Math.round(words / 2.2));
+    state.totalUserWords += words;
+
+    try {
+      const langCheck = detectLanguageSupport(langHint, 0.95, transcriptText);
+      if (!langCheck.supported) {
+        const refusal =
+          'Sorry, I can only speak in English or Tamil. Please continue in English or Tamil.';
+        this.sendJson(client, { type: 'language.unsupported', message: refusal });
+        await this.speakReply(client, state, refusal, 'en');
+        return;
+      }
+
+      state.language = langCheck.language;
+      state.emotion = transitionEmotion(state.emotion, transcriptText);
+
+      state.transcript.push({
+        speaker: 'user',
+        text: transcriptText,
+        language: state.language,
+        timestampIso: new Date().toISOString(),
+      });
+
+      this.sendJson(client, { type: 'ai.emotion', emotion: state.emotion });
+
+      const systemPrompt = buildCustomerSystemPrompt({
+        industry: state.scenario.industry,
+        issue: state.scenario.issue,
+        scenarioContext: state.scenario.systemPromptContext,
+        emotion: state.emotion,
+        language: state.language,
+      });
+
+      const messages: LlmMessage[] = [
+        { role: 'system', content: systemPrompt },
+        ...state.transcript.slice(-12).map((t) => ({
+          role: (t.speaker === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
+          content: t.text,
+        })),
+      ];
+
+      state.abortController = new AbortController();
+      state.isAiSpeaking = true;
+
+      let fullReply = '';
+      for await (const delta of this.adapters.streamLlm(messages, state.abortController.signal)) {
+        if (state.abortController.signal.aborted) break;
+        fullReply += delta;
+        this.sendJson(client, { type: 'ai.text.delta', delta });
+      }
+
+      if (fullReply.trim() && !state.abortController.signal.aborted) {
+        try {
+          const audio = await this.adapters.synthesizeTts(
+            fullReply.trim(),
+            state.language,
+            state.abortController.signal,
+          );
+          if (audio.length > 0 && !state.abortController.signal.aborted) {
+            client.send(audio, { binary: true });
+          }
+        } catch {
+          // Client will smoothly fall back to on-device FlutterTts
+        }
+
+        state.transcript.push({
+          speaker: 'customer',
+          text: fullReply.trim(),
+          emotion: state.emotion,
+          language: state.language,
+          timestampIso: new Date().toISOString(),
+        });
+      }
+
+      state.isAiSpeaking = false;
+      this.sendJson(client, { type: 'ai.turn.end', text: fullReply.trim(), language: state.language });
+    } catch (err) {
+      state.isAiSpeaking = false;
+      this.logger.error('Voice text turn failed', err instanceof Error ? err.stack : String(err));
+      this.sendJson(client, {
+        type: 'error',
+        code: 'VOICE_PIPELINE_ERROR',
+        message: 'Temporary AI hiccup. Please speak again.',
+      });
     }
   }
 
@@ -336,7 +440,7 @@ export class VoiceGateway implements OnGatewayConnection, OnGatewayDisconnect {
             state.abortController.signal,
           );
           if (chunkAudio.length > 0 && !state.abortController.signal.aborted) {
-            client.send(chunkAudio, { binary: true });
+            client.send(this.ensureWavHeader(chunkAudio), { binary: true });
           }
           sentenceBuf = '';
         }
@@ -349,7 +453,7 @@ export class VoiceGateway implements OnGatewayConnection, OnGatewayDisconnect {
           state.abortController.signal,
         );
         if (chunkAudio.length > 0) {
-          client.send(chunkAudio, { binary: true });
+          client.send(this.ensureWavHeader(chunkAudio), { binary: true });
         }
       }
 
@@ -381,7 +485,7 @@ export class VoiceGateway implements OnGatewayConnection, OnGatewayDisconnect {
     state.isAiSpeaking = true;
     const audio = await this.adapters.synthesizeTts(text, lang, state.abortController.signal);
     if (audio.length > 0) {
-      client.send(audio, { binary: true });
+      client.send(this.ensureWavHeader(audio), { binary: true });
     }
     state.isAiSpeaking = false;
     this.sendJson(client, { type: 'ai.turn.end' });
@@ -397,6 +501,33 @@ export class VoiceGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
     const rms = Math.sqrt(sumSq / samples);
     return rms > 900;
+  }
+
+  private ensureWavHeader(audio: Buffer, sampleRate = 16000): Buffer {
+    // If provider (e.g., Google TTS LINEAR16) already returned a RIFF/WAVE header, return as-is
+    if (
+      audio.length >= 44 &&
+      audio.toString('ascii', 0, 4) === 'RIFF' &&
+      audio.toString('ascii', 8, 12) === 'WAVE'
+    ) {
+      return audio;
+    }
+    const header = Buffer.alloc(44);
+    const byteRate = sampleRate * 2;
+    header.write('RIFF', 0, 'ascii');
+    header.writeUInt32LE(36 + audio.length, 4);
+    header.write('WAVE', 8, 'ascii');
+    header.write('fmt ', 12, 'ascii');
+    header.writeUInt32LE(16, 16); // PCM chunk size
+    header.writeUInt16LE(1, 20); // PCM format
+    header.writeUInt16LE(1, 22); // mono
+    header.writeUInt32LE(sampleRate, 24);
+    header.writeUInt32LE(byteRate, 28);
+    header.writeUInt16LE(2, 32); // block align
+    header.writeUInt16LE(16, 34); // bits per sample
+    header.write('data', 36, 'ascii');
+    header.writeUInt32LE(audio.length, 40);
+    return Buffer.concat([header, audio]);
   }
 
   private sendJson(client: WebSocket, payload: Record<string, unknown>) {

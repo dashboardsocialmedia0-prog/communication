@@ -17,7 +17,10 @@ dependencies:
   json_annotation: ^4.9.0
   google_fonts: ^6.2.1
   web_socket_channel: ^3.0.1
-  record: ^6.0.0
+  record: ^6.1.1
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.2.0
+  flutter_foreground_task: ^8.17.0
   audio_session: ^0.1.21
   just_audio: ^0.9.42
   permission_handler: ^11.3.1
